@@ -17,6 +17,21 @@ import { ActivityVolumeTools } from './tools/aggregation/activity-volume-tools.j
 import { TrainingStressTools } from './tools/tracking/training-stress-tools.js';
 import { WorkoutTools } from './tools/tracking/workout-tools.js';
 
+// Tool filtering configuration
+function parseToolList(envValue: string | undefined): Set<string> | null {
+  if (!envValue) return null;
+  return new Set(envValue.split(',').map(t => t.trim().toLowerCase()).filter(Boolean));
+}
+
+const enabledTools = parseToolList(process.env.GARMIN_ENABLED_TOOLS);
+const disabledTools = parseToolList(process.env.GARMIN_DISABLED_TOOLS) ?? new Set<string>();
+
+function shouldRegisterTool(name: string): boolean {
+  const nameLower = name.toLowerCase();
+  if (enabledTools !== null) return enabledTools.has(nameLower);
+  return !disabledTools.has(nameLower);
+}
+
 class GarminConnectMCPServer {
   private server: Server;
   private garminClient: GarminClient;
@@ -68,8 +83,7 @@ class GarminConnectMCPServer {
 
   private setupToolHandlers() {
     this.server.setRequestHandler(ListToolsRequestSchema, async () => {
-      return {
-        tools: [
+      const allTools = [
           {
             name: "get_daily_overview",
             description: "Get a comprehensive daily overview including sleep, activities, and health metrics",
@@ -487,12 +501,16 @@ class GarminConnectMCPServer {
               required: ["workoutId"],
             },
           },
-        ],
-      };
+        ];
+      return { tools: allTools.filter(t => shouldRegisterTool(t.name)) };
     });
 
     this.server.setRequestHandler(CallToolRequestSchema, async (request) => {
       try {
+        const toolName = request.params.name;
+        if (!shouldRegisterTool(toolName)) {
+          throw new Error(`Tool '${toolName}' is not enabled. Check GARMIN_ENABLED_TOOLS / GARMIN_DISABLED_TOOLS env vars.`);
+        }
         let result;
         switch (request.params.name) {
           case "get_daily_overview":

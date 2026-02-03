@@ -176,6 +176,36 @@ Or use a `.env` file:
 }
 ```
 
+### Tool Filtering
+
+You can control which tools are exposed to reduce context window usage when working with LLMs.
+
+**Whitelist mode** — only expose specific tools:
+```json
+{
+  "env": {
+    "GARMIN_USERNAME": "your_username",
+    "GARMIN_PASSWORD": "your_password",
+    "GARMIN_ENABLED_TOOLS": "create_running_workout,schedule_workout,get_scheduled_workouts,delete_workout,unschedule_workout,get_workout_details"
+  }
+}
+```
+
+**Blacklist mode** — hide specific tools:
+```json
+{
+  "env": {
+    "GARMIN_USERNAME": "your_username",
+    "GARMIN_PASSWORD": "your_password",
+    "GARMIN_DISABLED_TOOLS": "get_daily_overview,get_sleep_data,get_health_metrics"
+  }
+}
+```
+
+- Tool names are **case-insensitive** and **comma-separated**
+- If `GARMIN_ENABLED_TOOLS` is set, `GARMIN_DISABLED_TOOLS` is ignored
+- Useful when pairing with another MCP server that handles reads, so this server only needs to expose write tools
+
 ## Available Tools
 
 ### Overview Tools
