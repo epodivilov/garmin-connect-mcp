@@ -140,6 +140,16 @@ export type GetWeightDataParams = DateParam;
 export type GetHydrationDataParams = DateParam;
 
 /**
+ * Parameters for getFoodLog tool
+ */
+export type GetFoodLogParams = DateParam;
+
+/**
+ * Parameters for getMealTargets tool
+ */
+export type GetMealTargetsParams = DateParam;
+
+/**
  * Parameters for getActivities tool
  */
 export interface GetActivitiesParams extends PaginationParams, SummaryParam {

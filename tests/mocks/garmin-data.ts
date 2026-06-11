@@ -419,3 +419,30 @@ export const mockCalendarItems = [
     },
   },
 ];
+
+export const mockFoodLogData = {
+  date: '2025-01-15',
+  totalCalories: 1850,
+  nutritionSummary: {
+    totalNutritionSummary: {
+      protein: 120.5,
+      carbohydrate: 220.0,
+      fat: 65.3,
+      fiber: 28.0,
+      sugar: 85.0,
+      sodium: 2400.0
+    }
+  },
+  meals: [
+    { mealTypeId: 1, mealTypeName: 'Breakfast', totalCalories: 450 },
+    { mealTypeId: 2, mealTypeName: 'Lunch', totalCalories: 650 },
+    { mealTypeId: 3, mealTypeName: 'Dinner', totalCalories: 750 }
+  ]
+};
+
+export const mockMealTargetsData = {
+  caloriesToEat: 2200,
+  proteinToEat: 150,
+  carbsToEat: 275,
+  fatToEat: 70
+};

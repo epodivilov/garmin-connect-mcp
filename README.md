@@ -315,6 +315,39 @@ Show me my weight for last week
 - Muscle mass
 - Body water percentage
 
+#### `get_food_log`
+Get daily food log with calorie and macro breakdown.
+
+**Parameters:**
+- `date` (optional): Date in `YYYY-MM-DD` format (defaults to today)
+
+**Example:**
+```
+What did I eat today?
+Show me my food log for yesterday
+```
+
+**Response includes:**
+- Total daily calories
+- Macro totals (protein, carbs, fat, fiber, sugar, sodium)
+- Per-meal calorie breakdown (Breakfast, Lunch, Dinner)
+
+#### `get_meal_targets`
+Get daily nutrition targets for calories and macros.
+
+**Parameters:**
+- `date` (optional): Date in `YYYY-MM-DD` format (defaults to today)
+
+**Example:**
+```
+What are my nutrition targets for today?
+Show me my macro goals
+```
+
+**Response includes:**
+- Calorie target
+- Protein, carbohydrate, and fat targets
+
 ---
 
 ### Activity Tools

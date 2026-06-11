@@ -13,7 +13,9 @@ import {
   mockWorkoutDetail,
   mockWorkoutScheduleResponse,
   mockScheduledWorkouts,
-  mockCalendarItems
+  mockCalendarItems,
+  mockFoodLogData,
+  mockMealTargetsData
 } from './garmin-data.js';
 
 export const createMockGarminClient = (): GarminClient => {
@@ -88,6 +90,20 @@ export const createMockGarminClient = (): GarminClient => {
       }
       // garmin-connect library returns hydration in ounces (not ml)
       return Promise.resolve(67.6); // 67.6 oz = ~2000 ml
+    }),
+
+    getFoodLog: vi.fn().mockImplementation((dateString: string) => {
+      if (dateString === '2025-01-01') {
+        return Promise.resolve(null);
+      }
+      return Promise.resolve({ ...mockFoodLogData, date: dateString });
+    }),
+
+    getMealTargets: vi.fn().mockImplementation((dateString: string) => {
+      if (dateString === '2025-01-01') {
+        return Promise.resolve({});
+      }
+      return Promise.resolve(mockMealTargetsData);
     }),
 
     getUserProfile: vi.fn().mockResolvedValue(mockUserProfile),
@@ -184,6 +200,8 @@ export const createFailingMockGarminClient = (): GarminClient => {
     getHeartRate: vi.fn().mockRejectedValue(new Error('Failed to fetch heart rate')),
     getDailyWeightData: vi.fn().mockRejectedValue(new Error('Failed to fetch weight data')),
     getDailyHydration: vi.fn().mockRejectedValue(new Error('Failed to fetch hydration data')),
+    getFoodLog: vi.fn().mockRejectedValue(new Error('Failed to fetch food log')),
+    getMealTargets: vi.fn().mockRejectedValue(new Error('Failed to fetch meal targets')),
     getUserProfile: vi.fn().mockRejectedValue(new Error('Failed to fetch user profile')),
     createWorkout: vi.fn().mockRejectedValue(new Error('Failed to create workout')),
     scheduleWorkout: vi.fn().mockRejectedValue(new Error('Failed to schedule workout')),

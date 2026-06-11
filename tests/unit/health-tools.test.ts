@@ -412,6 +412,111 @@ describe('HealthTools', () => {
     });
   });
 
+  describe('getFoodLog', () => {
+    it('should return transformed food log data', async () => {
+      const result = await healthTools.getFoodLog({ date: '2025-01-15' });
+
+      expect(result).toHaveProperty('content');
+      expect(result.isError).toBeUndefined();
+
+      const data = JSON.parse(result.content[0].text!);
+      expect(data).toHaveProperty('date', '2025-01-15');
+      expect(data).toHaveProperty('foodLog');
+      expect(data.foodLog).toHaveProperty('totalCalories', 1850);
+      expect(data.foodLog).toHaveProperty('macros');
+      expect(data.foodLog.macros).toHaveProperty('protein', 120.5);
+      expect(data.foodLog.macros).toHaveProperty('carbs', 220.0);
+      expect(data.foodLog.macros).toHaveProperty('fat', 65.3);
+      expect(data.foodLog).toHaveProperty('meals');
+      expect(Array.isArray(data.foodLog.meals)).toBe(true);
+      expect(data.foodLog.meals[0]).toHaveProperty('name', 'Breakfast');
+      expect(data.foodLog.meals[0]).toHaveProperty('calories', 450);
+    });
+
+    it('should handle missing data gracefully', async () => {
+      const result = await healthTools.getFoodLog({ date: '2025-01-01' });
+
+      expect(result.content[0].text).toContain('No food log data available');
+    });
+
+    it('should handle API errors', async () => {
+      const failingClient = createFailingMockGarminClient();
+      const failingHealthTools = new HealthTools(failingClient);
+
+      const result = await failingHealthTools.getFoodLog({ date: '2025-01-15' });
+
+      expect(result).toHaveProperty('isError', true);
+      expect(result.content[0].text).toContain('Failed to get food log');
+    });
+
+    it('should default to today when no date provided', async () => {
+      const now = new Date();
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+      const result = await healthTools.getFoodLog({});
+
+      const data = JSON.parse(result.content[0].text!);
+      expect(data).toHaveProperty('date', today);
+    });
+
+    it('should return a validation error for an invalid date', async () => {
+      const result = await healthTools.getFoodLog({ date: '2026-13-99' });
+
+      expect(result).toHaveProperty('isError', true);
+      expect(result.content[0].text).toContain('Invalid date');
+    });
+  });
+
+  describe('getMealTargets', () => {
+    it('should return transformed meal targets', async () => {
+      const result = await healthTools.getMealTargets({ date: '2025-01-15' });
+
+      expect(result).toHaveProperty('content');
+      expect(result.isError).toBeUndefined();
+
+      const data = JSON.parse(result.content[0].text!);
+      expect(data).toHaveProperty('date', '2025-01-15');
+      expect(data).toHaveProperty('targets');
+      expect(data.targets).toHaveProperty('calories', 2200);
+      expect(data.targets).toHaveProperty('protein', 150);
+      expect(data.targets).toHaveProperty('carbs', 275);
+      expect(data.targets).toHaveProperty('fat', 70);
+    });
+
+    it('should handle missing data gracefully', async () => {
+      const result = await healthTools.getMealTargets({ date: '2025-01-01' });
+
+      expect(result.content[0].text).toContain('No meal targets available');
+    });
+
+    it('should handle API errors', async () => {
+      const failingClient = createFailingMockGarminClient();
+      const failingHealthTools = new HealthTools(failingClient);
+
+      const result = await failingHealthTools.getMealTargets({ date: '2025-01-15' });
+
+      expect(result).toHaveProperty('isError', true);
+      expect(result.content[0].text).toContain('Failed to get meal targets');
+    });
+
+    it('should default to today when no date provided', async () => {
+      const now = new Date();
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+      const result = await healthTools.getMealTargets({});
+
+      const data = JSON.parse(result.content[0].text!);
+      expect(data).toHaveProperty('date', today);
+    });
+
+    it('should return a validation error for an invalid date', async () => {
+      const result = await healthTools.getMealTargets({ date: '2026-13-99' });
+
+      expect(result).toHaveProperty('isError', true);
+      expect(result.content[0].text).toContain('Invalid date');
+    });
+  });
+
   describe('Response Format Validation', () => {
     it('should validate that all health tool responses follow MCP format', async () => {
       const tools = [
